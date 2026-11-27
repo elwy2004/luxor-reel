@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Luxor — Cinematic Reel</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      }
+      #root { position: relative; width: 100%; height: 100%; }
+      .shot {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        will-change: opacity;
+      }
+      .shot .img {
+        position: absolute;
+        inset: -15%;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        transform-origin: center center;
+        will-change: transform;
+      }
+      .vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at center,
+          rgba(0,0,0,0) 55%,
+          rgba(0,0,0,0.45) 100%);
+      }
+      .title-card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #f4e6c1;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .title-card .kicker {
+        font-size: 28px;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        opacity: 0.85;
+      }
+      .title-card .title {
+        font-size: 128px;
+        font-weight: 300;
+        letter-spacing: -0.02em;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+      }
+      .end-card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f4e6c1;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 96px;
+        opacity: 0;
+        background: #0a0806;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="32.5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Title overlay on shot 1 -->
+      <div class="title-card clip" data-start="0.5" data-duration="3">
+        <div class="kicker">Egypt · Luxor</div>
+        <div class="title">Where time began.</div>
+      </div>
+
+      <!-- 9 image shots, each 4s with 0.5s crossfade overlap -->
+      <div class="shot clip" data-start="0" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8483.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="3.5" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8484.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="7.0" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8485.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="10.5" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8486.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="14.0" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8487.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="17.5" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/IMG_8488.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="21.0" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/pexels-girlvsglobe86-300284270-30404375.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="24.5" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/pexels-matteo-roman-1151921619-21656197.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+      <div class="shot clip" data-start="28.0" data-duration="4.5">
+        <div class="img" style="background-image:url('assets/pexels-zakh-33387233.jpg')"></div>
+        <div class="vignette"></div>
+      </div>
+
+    </div>
+
+    <script>
+      const shots = Array.from(document.querySelectorAll('.shot'));
+      const titleCard = document.querySelector('.title-card');
+      // Ken Burns motion specs per shot: [scaleFrom, scaleTo, xFrom%, xTo%, yFrom%, yTo%]
+      const kb = [
+        [1.25, 1.12,  0,  0,  3, -3],   // 1 columns: pull back + tilt down
+        [1.12, 1.28,  0,  0,  0,  0],   // 2 luxor night: slow push in
+        [1.12, 1.25,  0,  0,  3, -3],   // 3 tilt-up columns: rise
+        [1.12, 1.28,  0,  0,  0, -2],   // 4 corridor obelisk: push forward
+        [1.15, 1.22, -3,  3,  0,  0],   // 5 columns closeup: pan right
+        [1.12, 1.25,  0,  0,  0, -2],   // 6 hypostyle hall: push forward
+        [1.22, 1.12,  0,  0, -2,  2],   // 7 balloons sunrise: gentle drift
+        [1.25, 1.12,  0,  0,  0,  0],   // 8 aerial balloons: pull out
+        [1.15, 1.22,  3, -3,  0,  0],   // 9 balloons mountain: pan left
+      ];
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Title card fade in/out
+      tl.fromTo(titleCard,
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' }, 0.5);
+      tl.to(titleCard,
+        { opacity: 0, y: -20, duration: 0.8, ease: 'power2.in' }, 2.7);
+
+      // Shots: crossfade + ken burns
+      shots.forEach((shot, i) => {
+        const [s0, s1, x0, x1, y0, y1] = kb[i];
+        const startTime = parseFloat(shot.dataset.start);
+        const dur = parseFloat(shot.dataset.duration);
+        const img = shot.querySelector('.img');
+
+        // Fade in (0.5s), hold, fade out (0.5s at end)
+        tl.fromTo(shot,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.6, ease: 'power2.out' }, startTime);
+        tl.to(shot,
+          { opacity: 0, duration: 0.6, ease: 'power2.in' }, startTime + dur - 0.6);
+
+        // Ken Burns: entire shot duration
+        tl.fromTo(img,
+          { scale: s0, xPercent: x0, yPercent: y0 },
+          { scale: s1, xPercent: x1, yPercent: y1, duration: dur, ease: 'none' },
+          startTime);
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
